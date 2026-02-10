@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Visitor Registration</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+
+<h2>School Visitor Registration</h2>
+
+<form action="submit_visitor.php" method="POST" enctype="multipart/form-data">
+
+    <label>Full Name</label>
+    <input type="text" name="full_name" required>
+
+    <label>Email Address</label>
+    <input type="email" name="email" required>
+
+    <label>Reason for Visit</label>
+    <textarea name="reason" required></textarea>
+
+    <label>Visitor Status</label>
+    <select name="visitor_status" required>
+        <option value="">-- Select --</option>
+        <option>Parent</option>
+        <option>Vendor</option>
+          <option>Student</option>
+        <option>Guest</option>
+        <option>Interview</option>
+    </select>
+
+    <label>Upload Means of Identification (ID Card for students)</label>
+    <input type="file" name="id_image" accept="image/*" required>
+
+    <hr>
+
+    <h3>Facial Recognition (Optional)</h3>
+
+    <video id="video" width="260" height="200" autoplay></video><br>
+
+    <button type="button" onclick="captureFace()">Capture Face</button>
+
+    <input type="hidden" name="face_data" id="face_data">
+
+    <label>
+        <input type="checkbox" name="auto_approval" value="1">
+        Use facial recognition for instant approval
+    </label>
+
+    <button type="submit">Submit</button>
+</form>
+
+<!-- CHATBOT -->
+<div id="chatbot-container" style="position:fixed;bottom:20px;right:20px;width:280px;background:white;border-radius:10px;box-shadow:0 4px 15px rgba(0,0,0,0.2);font-size:14px;">
+    <div style="background:#007bff;color:white;padding:10px;border-radius:10px 10px 0 0;">
+        School Assistant 🤖
+    </div>
+    <div id="chatbot-messages" style="height:160px;overflow-y:auto;padding:10px;background:#f9f9f9;"></div>
+    <input id="chatbot-input" type="text" placeholder="Ask for directions..." style="width:70%;padding:6px;border:none;">
+    <button onclick="sendMessage()" style="width:28%;border:none;background:#007bff;color:white;">Send</button>
+</div>
+
+<script>
+/* CAMERA */
+const video = document.getElementById("video");
+navigator.mediaDevices.getUserMedia({ video: true })
+.then(stream => video.srcObject = stream)
+.catch(() => alert("Camera access denied"));
+
+function captureFace() {
+    const canvas = document.createElement("canvas");
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext("2d").drawImage(video, 0, 0);
+    document.getElementById("face_data").value = canvas.toDataURL("image/png");
+    alert("Face captured successfully");
+}
+
+/* CHATBOT */
+function sendMessage() {
+    const input = document.getElementById("chatbot-input").value.toLowerCase();
+    const box = document.getElementById("chatbot-messages");
+    if (!input) return;
+
+    box.innerHTML += `<p><b>You:</b> ${input}</p>`;
+    let reply = "I can help with directions and staff contacts.";
+
+    if (input.includes("secretary")) reply = "Secretarys office is in new horizon top floor. Phone: 08012345678";
+    else if (input.includes("math")) reply = "Math department is Block B. Phone: 08098765432";
+    else if (input.includes("library")) reply = "Library is beside the Admin block.";
+    else if (input.includes("office")) reply = "School office phone: 08011112222";
+    else if (input.includes("ebiesuwa")) reply = "HOD OF COMPUTER SCIENCE- NEW HORIZON phone: 08011112222";
+    else if (input.includes("directions")) reply = "Directions to where?";
+    else if (input.includes("busa")) reply = "From the gate drive forward then take the first turning on your left, the keep driving forward till you see Busa house";
+      
+
+
+    box.innerHTML += `<p><b>Bot:</b> ${reply}</p>`;
+    box.scrollTop = box.scrollHeight;
+    document.getElementById("chatbot-input").value = "";
+}
+</script>
+
+</body>
+</html>
